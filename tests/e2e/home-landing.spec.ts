@@ -619,7 +619,9 @@ test("English lives at /en and each language links to the other", async ({ page 
 test("prices carry the note that they are not confirmed", async ({ page }) => {
   await open(page);
   await expect(page.locator("#packages .rail-foot > .note")).toHaveText(content.site.ui.unverifiedNote.th);
-  await expect(page.locator("#prices .note")).toContainText(content.site.ui.unverifiedNote.th);
+  // The price table lists what the owner confirmed (the internet-only prices): VAT is said, and no such note.
+  await expect(page.locator("#prices .note")).toContainText(content.site.ui.vatExcluded.th);
+  await expect(page.locator("#prices .note")).not.toContainText(content.site.ui.unverifiedNote.th);
   // Every package has a price in the page's own HTML, before any animation runs.
   const prices = await page.locator("#prices tbody .num").allTextContents();
   expect(prices.length).toBeGreaterThan(4);
@@ -694,7 +696,7 @@ test.describe("without scripts", () => {
     expect(await page.locator(".rail-track").first().evaluate((track) => getComputedStyle(track).scrollbarWidth)).not.toBe("none");
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
     const hidden = await page.evaluate(
-      () => [...document.querySelectorAll("main *, footer *")].filter((element) => getComputedStyle(element).opacity === "0" && !element.closest("[aria-hidden]")).length,
+      () => [...document.querySelectorAll("main *, footer *")].filter((element) => getComputedStyle(element).opacity === "0" && !element.closest("[aria-hidden]") && !element.matches(".tm-choice input")).length,
     );
     expect(hidden).toBe(0);
   });

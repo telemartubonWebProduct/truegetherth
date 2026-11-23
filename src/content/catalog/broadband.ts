@@ -1,6 +1,6 @@
 import type { CatalogPackage } from "@/lib/content/schema";
 
-import { contractMonths, pkg, t } from "./helpers";
+import { confirmed, contractMonths, pkg, t } from "./helpers";
 
 const mbps = (value: number) => ({ value, unit: "Mbps" as const });
 const gbps = (value: number) => ({ value, unit: "Gbps" as const });
@@ -126,6 +126,103 @@ export const broadbandNew: CatalogPackage[] = [
       "เว็บเดิมใช้ชื่อเดียวกับแพ็กเกจ 999 บาท แต่ไอคอนสิทธิประโยชน์ไม่มี Netflix และเน้นเกม จึงเติม “1.5Gbps” ท้ายชื่อเพื่อแยก รอยืนยันชื่อจริง",
       "ไอคอนสีแดงรูปวงวน (image 354.png) ระบุชื่อพันธมิตรไม่ได้ ใช้ป้าย “พันธมิตรด้านเกม” ไปก่อน",
     ],
+  }),
+];
+
+// New customers, from the price posters the owner sent on 2026-11-23 and asked to be entered
+// as they are: the internet-only table and the 500/500 sets with a device or a SIM, each a
+// group of its own on /broadband; the home page's price table is the internet-only one.
+// The posters of the sets state neither VAT nor a term; "ไม่รวม VAT, 24 เดือน" is the owner's
+// answer of that day.
+const netOnlyPoster = "ภาพตารางราคาเน็ตบ้านอย่างเดียว (เจ้าของส่ง 2026-11-23)";
+const setPoster = "ภาพแพ็กเกจเน็ตบ้านไฟเบอร์ 500/500 Mbps 5 แบบ (เจ้าของส่ง 2026-11-23)";
+const homeNextPoster = "ภาพโปรโมชั่นเน็ตบ้านไฟเบอร์ home next 8 แถว (เจ้าของส่ง 2026-11-23)";
+const setTermNote = "ภาพไม่ระบุ VAT และระยะสัญญา เจ้าของยืนยัน 2026-11-23 ว่าไม่รวม VAT สัญญา 24 เดือน";
+
+const netOnly = (id: string, down: number, up: number, months: 12 | 24, amount: number, from = netOnlyPoster) =>
+  confirmed({
+    id,
+    category: "broadband-new",
+    group: "net-only",
+    name: t(`เน็ตบ้านอย่างเดียว ${down}/${up} Mbps สัญญา ${months} เดือน`, `Internet only ${down}/${up} Mbps, ${months}-month term`),
+    speed: { download: mbps(down), upload: mbps(up) },
+    contract: contractMonths(months),
+    price: { amount, per: "month", vat: "excluded" },
+    from,
+  });
+
+const set500 = (
+  id: string,
+  amount: number,
+  name: [th: string, en: string],
+  rest: Pick<Parameters<typeof confirmed>[0], "benefits" | "details" | "notes" | "unclear"> & { from?: string },
+) =>
+  confirmed({
+    id,
+    category: "broadband-new",
+    group: "sets-500",
+    name: t(...name),
+    speed: { download: mbps(500), upload: mbps(500) },
+    contract: contractMonths(24),
+    price: { amount, per: "month", vat: "excluded" },
+    from: setPoster,
+    ...rest,
+    notes: [setTermNote, ...(rest.notes ?? [])],
+  });
+
+export const broadbandConfirmed: CatalogPackage[] = [
+  netOnly("net-500-499-24m", 500, 500, 24, 499),
+  netOnly("fiber-500-599-12m", 500, 500, 12, 599),
+  netOnly("fiber-1000-500-599", 1000, 500, 24, 599),
+  netOnly("fiber-1000-500-699-12m", 1000, 500, 12, 699),
+  netOnly("fiber-1000-759", 1000, 1000, 24, 759),
+  netOnly("fiber-1000-859-12m", 1000, 1000, 12, 859),
+  netOnly("fiber-300-499-12m", 300, 300, 12, 499, "ภาพตารางราคาเน็ตบ้านทรู เน็ตอย่างเดียว ใบที่มีแถว 300/300 Mbps (เจ้าของส่ง 2026-11-23)"),
+
+  set500("fiber-500-598-cctv", 598, ["เน็ตบ้าน + AI CCTV 1 จุด", "Home internet + 1 AI CCTV camera"], {
+    benefits: ["camera-indoor"],
+    details: [t("AI CCTV 1 จุด พร้อม Cloud", "One AI CCTV camera with cloud storage")],
+  }),
+  set500("fiber-500-599-mesh", 599, ["เน็ตบ้าน + Mesh WiFi 1 จุด", "Home internet + 1 Mesh WiFi unit"], {
+    details: [t("Mesh WiFi 1 จุด", "One Mesh WiFi unit")],
+  }),
+  set500("fiber-500-619-sim", 619, ["เน็ตบ้าน + ซิมมือถือ", "Home internet + mobile SIM"], {
+    benefits: ["sim-20gb"],
+  }),
+  set500("fiber-500-697-cctv-2", 697, ["เน็ตบ้าน + AI CCTV 2 จุด", "Home internet + 2 AI CCTV cameras"], {
+    benefits: ["camera-indoor"],
+    details: [t("AI CCTV 2 จุด พร้อม Cloud", "Two AI CCTV cameras with cloud storage")],
+  }),
+  set500("fiber-500-799-now-ent", 799, ["เน็ตบ้าน + ซิมมือถือ + NOW ENT/TrueID TV", "Home internet + mobile SIM + NOW ENT/TrueID TV"], {
+    benefits: ["sim-20gb", "trueid-tv-box"],
+    details: [t("NOW ENT ฟรี 24 เดือน", "NOW ENT free for 24 months")],
+  }),
+
+  set500("fiber-500-600-tv", 600, ["เน็ตบ้าน + กล่องทีวี + iQIYI และ Viu", "Home internet + TV box + iQIYI and Viu"], {
+    from: homeNextPoster,
+    benefits: ["trueid-tv-box", "iqiyi-24m", "viu-24m"],
+    notes: ["ภาพแสดงกล่องทีวีโดยไม่มีชื่อรุ่น ลงเป็นกล่อง TrueID TV ตามภาพอีกใบที่ใช้กล่องเดียวกัน"],
+  }),
+  set500("fiber-500-670-cctv-sim", 670, ["เน็ตบ้าน + AI CCTV 1 จุด + ซิมมือถือ", "Home internet + 1 AI CCTV camera + mobile SIM"], {
+    from: homeNextPoster,
+    benefits: ["camera-indoor"],
+    details: [t("ซิมมือถือทรู 5G", "true 5G mobile SIM")],
+    notes: ["ภาพไม่ระบุปริมาณเน็ตของซิม จึงยังไม่แสดงจำนวน GB"],
+  }),
+  set500("fiber-500-717-home-hub", 717, ["เน็ตบ้าน + AI CCTV 1 จุด + TRUEX Home Hub", "Home internet + 1 AI CCTV camera + TRUEX Home Hub"], {
+    from: homeNextPoster,
+    benefits: ["camera-indoor"],
+    details: [t("TRUEX Home Hub", "TRUEX Home Hub")],
+  }),
+  set500("fiber-500-579-set", 579, ["เน็ตบ้าน + กล้อง + อุปกรณ์เสริม", "Home internet + camera + accessory"], {
+    from: homeNextPoster,
+    benefits: ["camera-indoor"],
+    unclear: "ภาพแสดงกล้อง 1 ตัวกับอุปกรณ์ปุ่มสีแดงที่ไม่มีชื่อกำกับ รอเจ้าของบอกชื่ออุปกรณ์ก่อนแสดง",
+  }),
+  set500("fiber-500-699-set", 699, ["เน็ตบ้าน + กล้อง 2 จุด + ชุดอุปกรณ์เสริม", "Home internet + 2 cameras + accessory set"], {
+    from: homeNextPoster,
+    benefits: ["camera-indoor"],
+    unclear: "ภาพแสดงกล้อง 2 ตัว อุปกรณ์ปุ่มสีแดง และอุปกรณ์ตัวเล็กอีก 3 ชิ้นที่ไม่มีชื่อกำกับ รอเจ้าของบอกชื่ออุปกรณ์ก่อนแสดง",
   }),
 ];
 

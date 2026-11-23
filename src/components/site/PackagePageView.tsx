@@ -1,6 +1,7 @@
 import type { DocumentId } from "@/lib/content/documents";
 import type { PackagePage } from "@/lib/content/schema";
 
+import { CallbackSection } from "./CallbackSection";
 import type { RenderContext } from "./context";
 import { explorerProps } from "./explorer/explorer-data";
 import { PackageExplorer } from "./explorer/PackageExplorer";
@@ -27,6 +28,8 @@ export function PackagePageView({ ctx, page }: { ctx: RenderContext; page: Packa
       <PackageExplorer {...explorerProps(ctx, unique, page.packageCta)} collapseOnMobile={broadband}>
         <PackageSections ctx={ctx} page={page} />
       </PackageExplorer>
+      {/* Who came to get a line installed leaves a number under the packages, on this page. */}
+      {broadband && ctx.leads !== "off" ? <CallbackSection ctx={ctx} /> : null}
       <PackageFaq ctx={ctx} page={page} />
     </PageShell>
   );

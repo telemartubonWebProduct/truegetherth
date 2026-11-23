@@ -60,6 +60,8 @@ async function fill(page: Page, { name, phone, message }: { name: string; phone:
   await region.getByLabel(form.area[locale]).fill("อำเภอวารินชำราบ");
   const broadband = region.getByRole("radio", { name: form.services.broadband[locale] });
   if (!(await broadband.isChecked())) await broadband.check();
+  // The time and the message are folded until asked for.
+  await region.locator("details[data-lead-more] > summary").click();
   await region.getByRole("radio", { name: form.times.evening[locale] }).check();
   if (message) await region.getByLabel(form.message[locale]).fill(message);
   await region.getByRole("checkbox").check();

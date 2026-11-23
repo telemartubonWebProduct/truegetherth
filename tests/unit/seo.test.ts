@@ -115,6 +115,11 @@ describe("a package's page in search results", () => {
     expect(description.en.endsWith(content.site.ui.packageContactNote.en)).toBe(true);
   });
 
+  it("does not tell the buyer of a phone add-on that their area is checked", () => {
+    const addOn = detailPackagesIn(content, today).find((item) => item.category.startsWith("mobile"))!;
+    for (const locale of ["th", "en"] as const) expect(packageSeo(content, addOn).description[locale]).not.toContain(content.site.ui.packageContactNote[locale]);
+  });
+
   it("shows the code to dial for a package that has one, and its own picture when shared", () => {
     const dialled = detailPackagesIn(content, today).find((item) => item.dialCode)!;
     expect(packageSeo(content, dialled).description.th).toContain(`กดสมัคร ${dialled.dialCode}`);

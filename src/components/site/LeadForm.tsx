@@ -24,6 +24,8 @@ export type LeadFormProps = {
   mode: "live" | "preview";
   /** Stable id for analytics. */
   formId: string;
+  /** The LINE account, offered once the request is sent: the visitor who writes first is answered sooner. */
+  line?: { href: string; label: string; newTabLabel: string };
 };
 
 type Errors = Partial<Record<LeadField, LeadFieldError>>;
@@ -45,7 +47,7 @@ export function LeadForm(props: LeadFormProps) {
   return <LeadFormRound key={round} {...props} onAnother={() => setRound((value) => value + 1)} />;
 }
 
-function LeadFormRound({ text, binds, locale, provinces, packages, policyHref, mode, formId, onAnother }: LeadFormProps & { onAnother: () => void }) {
+function LeadFormRound({ text, binds, locale, provinces, packages, policyHref, mode, formId, line, onAnother }: LeadFormProps & { onAnother: () => void }) {
   const id = useId();
   const [state, dispatch, pending] = useActionState<LeadFormState, FormData>(submitLead, null);
   const [clientErrors, setClientErrors] = useState<Errors | null>(null);
@@ -67,7 +69,8 @@ function LeadFormRound({ text, binds, locale, provinces, packages, policyHref, m
   const previewPackage = mode === "preview" ? Object.keys(packages)[0] : undefined;
   const packageId = packageRemoved ? "" : packages[linkedPackage] ? linkedPackage : (previewPackage ?? "");
   const [serviceChoice, setServiceChoice] = useState<LeadService | null>(null);
-  const service = serviceChoice ?? (packageId ? packages[packageId].service : null);
+  // Home internet is what nearly every request is about, so it is chosen until the visitor says otherwise.
+  const service = serviceChoice ?? (packageId ? packages[packageId].service : "broadband");
 
   const formRef = useRef<HTMLFormElement>(null);
   const successRef = useRef<HTMLHeadingElement>(null);
@@ -127,9 +130,18 @@ function LeadFormRound({ text, binds, locale, provinces, packages, policyHref, m
         <p className="mt-3 text-tm-lead text-tm-muted" {...binds?.successBody}>
           {text.successBody}
         </p>
-        <button type="button" className="tm-button tm-button-secondary mt-6" onClick={onAnother} {...binds?.another}>
-          {text.another}
-        </button>
+        <div className="mt-6 flex flex-wrap gap-3">
+          {line ? (
+            // The page's click handler counts this as a LINE contact, like every link to the account.
+            <a href={line.href} data-cta={`${formId}-sent-line`} target="_blank" rel="noopener noreferrer" className="tm-button tm-button-primary">
+              {line.label}
+              <span className="sr-only"> ({line.newTabLabel})</span>
+            </a>
+          ) : null}
+          <button type="button" className="tm-button tm-button-secondary" onClick={onAnother} {...binds?.another}>
+            {text.another}
+          </button>
+        </div>
       </div>
     );
   }
@@ -284,33 +296,42 @@ function LeadFormRound({ text, binds, locale, provinces, packages, policyHref, m
         </div>
       ) : null}
 
-      <fieldset aria-describedby={errors.preferredTime ? `${fieldId("preferredTime")}-error` : undefined}>
-        <legend className="font-semibold" {...binds?.time}>
-          {text.time}
-        </legend>
-        <div className="tm-choice-group mt-2 flex flex-wrap gap-2" aria-invalid={errors.preferredTime ? true : undefined} data-field="preferredTime">
-          {preferredTimes.map((value) => (
-            <label key={value} className="tm-choice" {...binds?.times[value]}>
-              <input type="radio" name="preferredTime" value={value} defaultChecked={value === "anytime"} />
-              {text.times[value]}
-            </label>
-          ))}
-        </div>
-        {errorText("preferredTime")}
-      </fieldset>
+      {/* What a call back does not need stays folded: the time is "any time" unless the visitor opens this. */}
+      <details open={mode === "preview" || Boolean(errors.preferredTime || errors.message) || undefined} data-lead-more="">
+        <summary className="tm-link min-h-tm-control cursor-pointer font-semibold">
+          {text.time} · {text.message}
+          {optional}
+        </summary>
+        <div className="mt-4 grid gap-6">
+          <fieldset aria-describedby={errors.preferredTime ? `${fieldId("preferredTime")}-error` : undefined}>
+            <legend className="font-semibold" {...binds?.time}>
+              {text.time}
+            </legend>
+            <div className="tm-choice-group mt-2 flex flex-wrap gap-2" aria-invalid={errors.preferredTime ? true : undefined} data-field="preferredTime">
+              {preferredTimes.map((value) => (
+                <label key={value} className="tm-choice" {...binds?.times[value]}>
+                  <input type="radio" name="preferredTime" value={value} defaultChecked={value === "anytime"} />
+                  {text.times[value]}
+                </label>
+              ))}
+            </div>
+            {errorText("preferredTime")}
+          </fieldset>
 
-      <Field id={fieldId("message")} label={text.message} bind={binds?.message} extra={optional}>
-        <textarea
-          id={fieldId("message")}
-          name="message"
-          maxLength={1000}
-          rows={3}
-          aria-invalid={errors.message ? true : undefined}
-          aria-describedby={describedBy("message")}
-          className="tm-input mt-2"
-        />
-        {errorText("message")}
-      </Field>
+          <Field id={fieldId("message")} label={text.message} bind={binds?.message} extra={optional}>
+            <textarea
+              id={fieldId("message")}
+              name="message"
+              maxLength={1000}
+              rows={3}
+              aria-invalid={errors.message ? true : undefined}
+              aria-describedby={describedBy("message")}
+              className="tm-input mt-2"
+            />
+            {errorText("message")}
+          </Field>
+        </div>
+      </details>
 
       <div>
         <label className="flex items-start gap-3">

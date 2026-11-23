@@ -6,6 +6,7 @@ import { formatNumber } from "@/lib/content/render";
 import type { CatalogPackage, HomePage } from "@/lib/content/schema";
 
 import type { RenderContext } from "../context";
+import { CallbackSection } from "../CallbackSection";
 import { CtaLink, TargetLink } from "../links";
 import { BenefitList, speedText } from "../PackageCompare";
 import CountUp from "./CountUp";
@@ -374,6 +375,9 @@ export function Landing({ ctx }: { ctx: RenderContext }) {
           </div>
         </div>
       </section>
+
+      {/* Leave a number here, right after the prices; without a store for requests the contact page's channels do it. */}
+      {ctx.leads !== "off" ? <CallbackSection ctx={ctx} /> : null}
 
       {/* Common questions */}
       <section className="band band-pill" id="faq" aria-labelledby="faq-heading" {...bind("faq")}>

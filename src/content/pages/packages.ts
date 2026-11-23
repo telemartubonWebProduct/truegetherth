@@ -24,8 +24,8 @@ export const broadbandNewPage: PackagePage = {
   seo: {
     title: t("ติดเน็ตบ้านทรู โปรเน็ตบ้านทรูไฟเบอร์ลูกค้าใหม่", "Get True home internet: fibre deals for new customers"),
     description: t(
-      "ติดเน็ตบ้านทรูกับพาร์ทเนอร์ที่ได้รับการแต่งตั้งของทรู ออนไลน์ เทียบโปรเน็ตบ้านทรูไฟเบอร์ลูกค้าใหม่ 500 Mbps ถึง 1.5 Gbps ราคาต่อเดือนไม่รวม VAT เจ้าหน้าที่เช็คพื้นที่และนัดติดตั้งให้ รับเรื่องทุกจังหวัด",
-      "Get True home internet through an appointed Authorized Partner of True Online. Compare fibre deals for new customers from 500 Mbps to 1.5 Gbps; monthly prices exclude VAT. We check your area and book the installation, in every province.",
+      "ติดเน็ตบ้านทรูกับพาร์ทเนอร์ที่ได้รับการแต่งตั้งของทรู ออนไลน์ เทียบโปรเน็ตบ้านทรูไฟเบอร์ลูกค้าใหม่ 300 Mbps ถึง 1.5 Gbps ราคาต่อเดือนไม่รวม VAT เจ้าหน้าที่เช็คพื้นที่และนัดติดตั้งให้ รับเรื่องทุกจังหวัด",
+      "Get True home internet through an appointed Authorized Partner of True Online. Compare fibre deals for new customers from 300 Mbps to 1.5 Gbps; monthly prices exclude VAT. We check your area and book the installation, in every province.",
     ),
   },
   hero: {
@@ -42,9 +42,13 @@ export const broadbandNewPage: PackagePage = {
     {
       id: "packages",
       heading: t("แพ็กเกจเน็ตบ้านทรูสำหรับลูกค้าใหม่", "True home internet packages"),
-      groups: [{ id: "new-customer", category: "broadband-new", group: "new-customer" }],
+      groups: [
+        { id: "new-customer", category: "broadband-new", group: "new-customer" },
+        { id: "net-only", heading: t("เน็ตบ้านอย่างเดียว", "Internet only"), category: "broadband-new", group: "net-only" },
+        { id: "sets-500", heading: t("เน็ตบ้าน 500/500 Mbps พร้อมอุปกรณ์หรือซิม", "500/500 Mbps with a device or a SIM"), category: "broadband-new", group: "sets-500" },
+      ],
       notes: [
-        t("ราคาต่อเดือน ไม่รวม VAT ทุกแพ็กเกจทำสัญญา 24 เดือน", "Monthly prices exclude VAT. Every package has a 24-month contract."),
+        t("ราคาต่อเดือน ไม่รวม VAT สัญญา 12 หรือ 24 เดือนตามที่ระบุในแต่ละแพ็กเกจ", "Monthly prices exclude VAT. The contract is 12 or 24 months, as each package states."),
         t(
           "การติดตั้งขึ้นกับผลตรวจพื้นที่ เจ้าหน้าที่ยืนยันเงื่อนไขล่าสุดกับคุณก่อนสมัคร",
           "Installation depends on a check of your address. Our team confirms the latest terms with you before you sign up.",
@@ -58,6 +62,22 @@ export const broadbandNewPage: PackagePage = {
   faq: {
     heading: t("คำถามเรื่องติดเน็ตบ้านทรู", "Questions about getting True home internet"),
     items: [
+      {
+        id: "can-i-get-it",
+        question: t("บ้านของฉันติดเน็ตบ้านทรูได้ไหม", "Can True home internet be installed at my home?"),
+        answer: t(
+          "ขึ้นกับผลตรวจพื้นที่ แจ้งที่อยู่ทาง LINE โทรหาเรา หรือฝากเบอร์ให้โทรกลับ เจ้าหน้าที่จะตรวจพื้นที่และแจ้งผลก่อนคุณสมัคร รับเรื่องจากทุกจังหวัด",
+          "It depends on a check of your address. Send it to us on LINE, call us or leave your number for a call back, and we tell you the result before you sign up. We take requests from every province.",
+        ),
+      },
+      {
+        id: "how-to-apply",
+        question: t("สมัครเน็ตบ้านทรูกับเราอย่างไร", "How do I apply?"),
+        answer: t(
+          "เลือกแพ็กเกจที่สนใจ แล้วทัก LINE โทรหาเรา หรือขอให้เจ้าหน้าที่โทรกลับ เจ้าหน้าที่ช่วยเทียบแพ็กเกจ ตรวจพื้นที่ และนัดวันติดตั้งให้",
+          "Pick a package, then message us on LINE, call us or ask us to call you back. We help you compare packages, check your area and book the installation.",
+        ),
+      },
       {
         id: "choose-speed",
         question: t("เลือกเน็ตบ้าน 500 Mbps หรือ 1 Gbps อย่างไร", "How do I choose between 500 Mbps and 1 Gbps?"),
@@ -99,22 +119,6 @@ export const broadbandNewPage: PackagePage = {
         ),
       },
       {
-        id: "can-i-get-it",
-        question: t("บ้านของฉันติดเน็ตบ้านทรูได้ไหม", "Can True home internet be installed at my home?"),
-        answer: t(
-          "ขึ้นกับผลตรวจพื้นที่ แจ้งที่อยู่ทาง LINE โทรหาเรา หรือฝากเบอร์ให้โทรกลับ เจ้าหน้าที่จะตรวจพื้นที่และแจ้งผลก่อนคุณสมัคร รับเรื่องจากทุกจังหวัด",
-          "It depends on a check of your address. Send it to us on LINE, call us or leave your number for a call back, and we tell you the result before you sign up. We take requests from every province.",
-        ),
-      },
-      {
-        id: "how-to-apply",
-        question: t("สมัครเน็ตบ้านทรูกับเราอย่างไร", "How do I apply?"),
-        answer: t(
-          "เลือกแพ็กเกจที่สนใจ แล้วทัก LINE โทรหาเรา หรือขอให้เจ้าหน้าที่โทรกลับ เจ้าหน้าที่ช่วยเทียบแพ็กเกจ ตรวจพื้นที่ และนัดวันติดตั้งให้",
-          "Pick a package, then message us on LINE, call us or ask us to call you back. We help you compare packages, check your area and book the installation.",
-        ),
-      },
-      {
         id: "vat",
         question: t("ราคาในหน้านี้รวม VAT หรือยัง", "Do the prices on this page include VAT?"),
         answer: t("ยังไม่รวม ราคาที่แสดงเป็นราคาต่อเดือนที่ยังไม่รวม VAT", "No. The prices shown are monthly prices before VAT."),
@@ -122,7 +126,7 @@ export const broadbandNewPage: PackagePage = {
       {
         id: "contract",
         question: t("ต้องทำสัญญากี่เดือน", "How long is the contract?"),
-        answer: t("ทุกแพ็กเกจลูกค้าใหม่ในหน้านี้ทำสัญญา 24 เดือน", "Every package for new customers on this page has a 24-month contract."),
+        answer: t("แพ็กเกจลูกค้าใหม่ในหน้านี้ทำสัญญา 12 หรือ 24 เดือน ตามที่ระบุในแต่ละแพ็กเกจ", "Packages for new customers on this page have a 12- or 24-month contract, as each one states."),
       },
       {
         id: "up-to-date",

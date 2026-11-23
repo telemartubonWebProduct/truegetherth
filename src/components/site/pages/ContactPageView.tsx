@@ -18,8 +18,9 @@ export function ContactPageView({ ctx }: { ctx: RenderContext }) {
         tone={page.hero.tone}
         binds={heroBinds(ctx, "page:contact", "hero")}
       />
-      <ContactChannels ctx={ctx} page={page} />
+      {/* The form, with LINE and the phone beside it, comes before the list of every channel. */}
       <CallbackSection ctx={ctx} page={page} />
+      <ContactChannels ctx={ctx} page={page} />
       <div className="tm-container border-t border-tm-line py-8">
         <TargetLink ctx={ctx} target={{ kind: "page", path: ctx.content.pages.agent.path }} className="tm-link">
           {ctx.t(ctx.content.pages.agent.steps.heading)}

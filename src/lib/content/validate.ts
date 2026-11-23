@@ -64,6 +64,8 @@ export function contentProblems(content: SiteContent): string[] {
     anchors.set(doc.path, ids);
   }
   anchors.set(pages.solar.path, new Set([pages.solar.packages.id]));
+  // The contact page always has its call-back section (CallbackSection, id="callback").
+  anchors.set(pages.contact.path, new Set(["callback"]));
   if (!groupExists("solar", pages.solar.packages.group)) problems.push(`หน้าโซลาร์: ไม่มีแพ็กเกจในกลุ่ม solar/${pages.solar.packages.group}`);
 
   const tabIds = new Set<string>();

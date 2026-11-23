@@ -228,7 +228,9 @@ describe("groups of packages", () => {
     const trimmed = withGroupRemoved(page, shared.groups[0].group)!;
     expect(trimmed.sections.find((section) => section.id === shared.id)!.groups.length).toBe(shared.groups.length - 1);
 
-    const single = pageOf(content, "broadband-new")!;
+    // A page left with one group: the new-customer page with only its first.
+    const whole = pageOf(content, "broadband-new")!;
+    const single = { ...whole, sections: [{ ...whole.sections[0], groups: [whole.sections[0].groups[0]] }] };
     expect(single.sections.flatMap((section) => section.groups).length).toBe(1);
     expect(withGroupRemoved(single, single.sections[0].groups[0].group)).toBeNull();
   });

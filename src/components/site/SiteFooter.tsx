@@ -16,7 +16,7 @@ export function SiteFooter({ ctx, path }: { ctx: RenderContext; path: string }) 
   const year = new Date().getFullYear();
 
   return (
-    <footer className="tm-on-ink bg-tm-ink text-tm-on-ink">
+    <footer className="tm-on-ink tm-bar-space bg-tm-ink text-tm-on-ink">
       <div className="tm-container grid gap-12 py-14 md:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_minmax(0,1.2fr)_minmax(0,1.25fr)] lg:gap-10">
         <div>
           <p className="text-tm-h4 font-semibold" {...ctx.bind("site", "brand", "name")}>
