@@ -4,7 +4,8 @@ import { content } from "@/lib/content";
 import { benefitOptions, downloadMbps, matches, packageFacts, priceLimits, ranks, speedOptions } from "@/lib/content/package-facts";
 import { publicPackagesIn } from "@/lib/content/lookup";
 
-const broadband = publicPackagesIn(content, "broadband-new", "new-customer", "2026-10-09");
+// The packages /broadband shows: the two groups the owner confirmed.
+const broadband = ["net-only", "sets-500"].flatMap((group) => publicPackagesIn(content, "broadband-new", group, "2026-10-09"));
 const byId = (id: string) => content.catalog.find((item) => item.id === id)!;
 
 describe("package facts", () => {
@@ -12,7 +13,7 @@ describe("package facts", () => {
     expect(downloadMbps(byId("fiber-1g-799"))).toBe(1000);
     expect(downloadMbps(byId("fiber-1500-1199"))).toBe(1500);
     expect(downloadMbps(byId("m-boost-60gb"))).toBeNull();
-    expect(speedOptions(broadband)).toEqual([500, 700, 1000, 1500]);
+    expect(speedOptions(broadband)).toEqual([300, 500, 1000]);
   });
 
   it("offers only price limits that change what shows", () => {
@@ -44,9 +45,9 @@ describe("package facts", () => {
     expect(cheapest.map((id) => byId(id).price.amount)).toEqual([...facts.map((entry) => entry.price)].sort((a, b) => a - b));
     const recommended = [...ranks(facts, "recommended")].sort((a, b) => a[1] - b[1]).map(([id]) => id);
     expect(recommended).toEqual(facts.map((entry) => entry.id));
-    // Three 500 Mbps packages tie on speed and keep their page order.
+    // The 500 Mbps packages tie on speed and keep their page order.
     const fastest = [...ranks(facts, "speed")].sort((a, b) => a[1] - b[1]).map(([id]) => id);
-    expect(fastest[0]).toBe("fiber-1500-1199");
+    expect(fastest[0]).toBe("fiber-1000-500-599");
     const slow = facts.filter((entry) => entry.speed === 500).map((entry) => entry.id);
     expect(fastest.filter((id) => slow.includes(id))).toEqual(slow);
   });

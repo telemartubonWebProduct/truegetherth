@@ -8,7 +8,10 @@ const gbps = (value: number) => ({ value, unit: "Gbps" as const });
 const newCustomerFile = "home/WifiHome.data.ts";
 const vatExcludedNote = "เว็บเดิมแสดง “(ไม่รวมภาษี)” ทุกแพ็กเกจลูกค้าใหม่";
 
-// New customers: the cards shown on /broadband and the home page (dataWifiHome).
+// New customers, as imported from the old site (dataWifiHome). On 2026-12-01 the owner had all
+// seven hidden: they were sample data, and the packages on sale are the confirmed ones below.
+const sampleData = "เจ้าของแจ้ง 2026-12-01 ว่าเป็นข้อมูลตัวอย่างจากเว็บเดิม ไม่ใช่แพ็กเกจที่ขายจริง จึงซ่อนไว้";
+
 export const broadbandNew: CatalogPackage[] = [
   pkg({
     id: "fiber-500-499",
@@ -21,6 +24,7 @@ export const broadbandNew: CatalogPackage[] = [
     benefits: ["trueid-tv-box", "camera-indoor", "sim-10gb", "wifi-tower"],
     conditions: [t("เลือกสิทธิประโยชน์ได้ 1 อย่าง", "Choose one of the benefits")],
     from: [newCustomerFile, "dataWifiHome id 1"],
+    hide: sampleData,
     notes: [
       vatExcludedNote,
       "ชื่อเดิม “แพ็คเกจเน็ตบ้านสุดค้ม!!!” แก้คำสะกดเป็น “สุดคุ้ม”",
@@ -37,6 +41,7 @@ export const broadbandNew: CatalogPackage[] = [
     price: { amount: 599, per: "month", vat: "excluded" },
     benefits: ["wifi-router", "wifi-tower", "trueid-tv-box", "truevisions-now-joy", "iqiyi-24m", "sim-10gb", "viu-24m"],
     from: [newCustomerFile, "dataWifiHome id 2"],
+    hide: sampleData,
     notes: [vatExcludedNote, "ชื่อเดิม “แพ็คเกจสุดค้ม” แก้คำสะกด"],
   }),
   pkg({
@@ -49,6 +54,7 @@ export const broadbandNew: CatalogPackage[] = [
     price: { amount: 600, per: "month", vat: "excluded" },
     benefits: ["wifi-router", "camera-indoor", "sim-10gb", "dhipaya-insurance", "fwd-insurance", "truevisions-now-joy"],
     from: [newCustomerFile, "dataWifiHome id 3"],
+    hide: sampleData,
     notes: [vatExcludedNote],
   }),
   pkg({
@@ -72,6 +78,7 @@ export const broadbandNew: CatalogPackage[] = [
       "truevisions-now-joy",
     ],
     from: [newCustomerFile, "dataWifiHome id 4"],
+    hide: sampleData,
     notes: [vatExcludedNote],
   }),
   pkg({
@@ -84,6 +91,7 @@ export const broadbandNew: CatalogPackage[] = [
     price: { amount: 799, per: "month", vat: "excluded" },
     benefits: ["wifi-router-pair", "sim-20gb", "camera-indoor", "gaming-nation", "truevisions-now-joy", "viu-24m"],
     from: [newCustomerFile, "dataWifiHome id 5"],
+    hide: sampleData,
     notes: [
       vatExcludedNote,
       "ชื่อเดิม “ใหม่! PStreaming, Gaming, WorkingRO AI 1Gbps” สะกดเพี้ยน แก้เป็น “Streaming, Gaming, Working PRO AI” รอยืนยันชื่อทางการ",
@@ -99,6 +107,7 @@ export const broadbandNew: CatalogPackage[] = [
     price: { amount: 999, per: "month", vat: "excluded" },
     benefits: ["wifi-router", "trueid-tv-box", "netflix", "truevisions-now-joy", "sim-10gb"],
     from: [newCustomerFile, "dataWifiHome id 6 (รายการแรกที่ใช้ id 6)"],
+    hide: sampleData,
     notes: [vatExcludedNote],
   }),
   pkg({
@@ -121,6 +130,7 @@ export const broadbandNew: CatalogPackage[] = [
       "gaming-nation",
     ],
     from: [newCustomerFile, "dataWifiHome id 6 (รายการที่สองที่ใช้ id 6)"],
+    hide: sampleData,
     notes: [
       vatExcludedNote,
       "เว็บเดิมใช้ชื่อเดียวกับแพ็กเกจ 999 บาท แต่ไอคอนสิทธิประโยชน์ไม่มี Netflix และเน้นเกม จึงเติม “1.5Gbps” ท้ายชื่อเพื่อแยก รอยืนยันชื่อจริง",

@@ -12,7 +12,7 @@
 import { chromium, devices } from "@playwright/test";
 
 const origin = process.argv[2] ?? "http://127.0.0.1:3000";
-const pages = ["/", "/broadband", "/service", "/packages/fiber-500-499", "/en"];
+const pages = ["/", "/broadband", "/service", "/packages/net-500-499-24m", "/en"];
 const profiles = {
   mobile: { device: devices["Pixel 7"], cpu: 4, network: { latency: 150, downloadThroughput: (1.6 * 1024 * 1024) / 8, uploadThroughput: (750 * 1024) / 8 } },
   desktop: { device: devices["Desktop Chrome"], cpu: 1, network: null },

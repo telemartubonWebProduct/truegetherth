@@ -24,8 +24,8 @@ export const broadbandNewPage: PackagePage = {
   seo: {
     title: t("ติดเน็ตบ้านทรู โปรเน็ตบ้านทรูไฟเบอร์ลูกค้าใหม่", "Get True home internet: fibre deals for new customers"),
     description: t(
-      "ติดเน็ตบ้านทรูกับพาร์ทเนอร์ที่ได้รับการแต่งตั้งของทรู ออนไลน์ เทียบโปรเน็ตบ้านทรูไฟเบอร์ลูกค้าใหม่ 300 Mbps ถึง 1.5 Gbps ราคาต่อเดือนไม่รวม VAT เจ้าหน้าที่เช็คพื้นที่และนัดติดตั้งให้ รับเรื่องทุกจังหวัด",
-      "Get True home internet through an appointed Authorized Partner of True Online. Compare fibre deals for new customers from 300 Mbps to 1.5 Gbps; monthly prices exclude VAT. We check your area and book the installation, in every province.",
+      "ติดเน็ตบ้านทรูกับพาร์ทเนอร์ที่ได้รับการแต่งตั้งของทรู ออนไลน์ เทียบโปรเน็ตบ้านทรูไฟเบอร์ลูกค้าใหม่ 300 ถึง 1000 Mbps ราคาต่อเดือนไม่รวม VAT เจ้าหน้าที่เช็คพื้นที่และนัดติดตั้งให้ รับเรื่องทุกจังหวัด",
+      "Get True home internet through an appointed Authorized Partner of True Online. Compare fibre deals for new customers from 300 to 1000 Mbps; monthly prices exclude VAT. We check your area and book the installation, in every province.",
     ),
   },
   hero: {
@@ -42,8 +42,8 @@ export const broadbandNewPage: PackagePage = {
     {
       id: "packages",
       heading: t("แพ็กเกจเน็ตบ้านทรูสำหรับลูกค้าใหม่", "True home internet packages"),
+      // The imported group "new-customer" is off the page: all its packages are hidden (sample data, owner 2026-12-01).
       groups: [
-        { id: "new-customer", category: "broadband-new", group: "new-customer" },
         { id: "net-only", heading: t("เน็ตบ้านอย่างเดียว", "Internet only"), category: "broadband-new", group: "net-only" },
         { id: "sets-500", heading: t("เน็ตบ้าน 500/500 Mbps พร้อมอุปกรณ์หรือซิม", "500/500 Mbps with a device or a SIM"), category: "broadband-new", group: "sets-500" },
       ],
