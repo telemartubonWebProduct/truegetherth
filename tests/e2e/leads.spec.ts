@@ -77,17 +77,17 @@ test("the form says what is missing, beside each field, before sending anything"
 
   await expect(region.getByLabel(form.name.th, { exact: true })).toBeFocused();
   await expect(region.getByLabel(form.name.th, { exact: true })).toHaveAttribute("aria-invalid", "true");
-  // Name, phone, province and service; the time has a default.
-  await expect(region.getByText(form.errors.required.th)).toHaveCount(4);
+  // Name, phone and province; home internet is chosen already, and the time has a default.
+  await expect(region.getByText(form.errors.required.th)).toHaveCount(3);
   await expect(region.getByText(form.errors.consent.th)).toBeVisible();
 
   await region.getByLabel(form.phone.th).fill("12345");
   await region.getByRole("button", { name: form.submit.th }).click();
   await expect(region.getByText(form.errors.phone.th)).toBeVisible();
-  await expect(region.getByText(form.errors.required.th)).toHaveCount(3);
+  await expect(region.getByText(form.errors.required.th)).toHaveCount(2);
   // Typing in a field clears its message.
   await region.getByLabel(form.name.th, { exact: true }).fill("ทดสอบ");
-  await expect(region.getByText(form.errors.required.th)).toHaveCount(2);
+  await expect(region.getByText(form.errors.required.th)).toHaveCount(1);
 });
 
 test("a request is stored once, however often it is sent", async ({ page }) => {
