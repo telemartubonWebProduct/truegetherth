@@ -74,13 +74,15 @@ test("a card leads with what the package gives, marks the recommended, and shows
   await expect(page.locator(`[data-package="${plain.id}"] .tm-slip-mark`)).toHaveCount(0);
   await expect(card.locator('[data-row="price"]')).toContainText(formatNumber(recommended.price.amount, "th"));
   await expect(card.locator('[data-row="price"]')).toContainText(ui.vatExcluded.th);
-  await expect(card.locator('[data-row="price"]')).toContainText(ui.unverifiedNote.th);
+  // What the page shows is confirmed by the owner, so no price carries the note of an imported one.
+  await expect(card.locator('[data-row="price"]')).not.toContainText(ui.unverifiedNote.th);
   const rowOrder = await card.locator(":scope > [data-row]").evaluateAll((rows) => rows.map((row) => row.getAttribute("data-row")));
-  expect(rowOrder).toEqual(["figure", "name", "price", "term", "conditions", "benefits", "stub"]);
+  expect(rowOrder).toEqual(["figure", "name", "price", "term", "benefits", "details", "stub"]);
   await expect(card.getByRole("link", { name: /^ถามแพ็กนี้ทาง LINE/ })).toHaveAttribute("href", content.site.contact.lineSales);
   await expect(card.getByRole("link", { name: ui.requestCallback.th })).toHaveAttribute("href", `/service?package=${recommended.id}#callback`);
-  const withMoreBenefits = broadband.find((item) => shownBenefits(item).length > 4)!;
-  await expect(page.locator(`[data-package="${withMoreBenefits.id}"] [data-row="benefits"] li`)).toHaveCount(4);
+  // A card shows four benefits at most (no package on the page has more just now).
+  const withMoreBenefits = broadband.find((item) => shownBenefits(item).length > 4);
+  if (withMoreBenefits) await expect(page.locator(`[data-package="${withMoreBenefits.id}"] [data-row="benefits"] li`)).toHaveCount(4);
 
   const benefits = card.locator('[data-row="benefits"] li');
   await expect(benefits).toHaveText(shownBenefits(recommended).slice(0, 4).map((id) => content.benefits[id].label.th));
@@ -196,19 +198,19 @@ test("comparison choices survive a detail visit and Back in both languages", asy
 });
 
 test("each package has its own page, in both languages", async ({ page }) => {
-  const item = packageById("fiber-1g-799");
+  const item = packageById("fiber-1000-759");
   const home = packageHomeIn(content, item)!;
   await page.goto("/broadband");
   await page.locator(`[data-package="${item.id}"]`).getByRole("link", { name: new RegExp(ui.packageDetails.th) }).click();
   await expect(page).toHaveURL(packageDetailPath(item.id));
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.name.th);
   await expect(page.locator("main")).toContainText(formatNumber(item.price.amount, "th"));
-  const thaiPrice = page.locator("dl dd").filter({ hasText: ui.unverifiedNote.th });
+  // A price the owner confirmed: VAT is said beside it, and nothing says it may be out of date.
+  const thaiPrice = page.locator("dl dd").filter({ hasText: ui.vatExcluded.th });
   await expect(thaiPrice).toHaveCount(1);
   await expect(thaiPrice).toContainText(formatNumber(item.price.amount, "th"));
-  await expect(thaiPrice).toContainText(ui.vatExcluded.th);
+  await expect(page.locator("main")).not.toContainText(ui.unverifiedNote.th);
   await expect(page.getByRole("navigation", { name: ui.breadcrumb.th }).getByRole("link", { name: home.pageTitle.th })).toHaveAttribute("href", `${home.path}#${home.hash}`);
-  await expect(page.locator("[data-package-notes]")).toContainText(ui.unverifiedNote.th);
   for (const note of home.notes) await expect(page.locator("[data-package-notes]")).toContainText(note.th);
   await expect(page.getByRole("link", { name: new RegExp(`^${home.cta.label.th}`) })).toHaveAttribute("href", content.site.contact.lineSales);
   await expect(page.getByRole("link", { name: ui.callSales.th })).toHaveAttribute("href", /^tel:/);
@@ -216,14 +218,16 @@ test("each package has its own page, in both languages", async ({ page }) => {
   await page.goto(`/en${packageDetailPath(item.id)}`);
   await expect(page.getByRole("heading", { level: 1 })).toHaveText(item.name.en);
   await expect(page.locator("html")).toHaveAttribute("lang", "en");
-  const englishPrice = page.locator("dl dd").filter({ hasText: ui.unverifiedNote.en });
+  const englishPrice = page.locator("dl dd").filter({ hasText: ui.vatExcluded.en });
   await expect(englishPrice).toHaveCount(1);
   await expect(englishPrice).toContainText(formatNumber(item.price.amount, "en"));
-  await expect(englishPrice).toContainText(ui.vatExcluded.en);
 });
 
 test("broadband details explain benefit choices before the full visible benefit list", async ({ page }) => {
-  const item = packageById("fiber-500-499");
+  // Only a package that lets the buyer choose among benefits has this; none on the page does just now
+  // (the imported ones are hidden), and the unit tests hold the description's order.
+  const item = broadband.find((entry) => entry.conditions.length > 0 && shownBenefits(entry).length > 0)!;
+  test.skip(!item, "no package on /broadband offers a choice of benefits");
   const ids = shownBenefits(item);
   for (const locale of ["th", "en"] as const) {
     await page.goto(`${locale === "en" ? "/en" : ""}${packageDetailPath(item.id)}`);
@@ -247,7 +251,7 @@ test("broadband details explain benefit choices before the full visible benefit 
 test("broadband detail preloads only at the desktop layout and still displays on scroll", async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   for (const prefix of ["", "/en"]) {
-    await page.goto(`${prefix}/packages/fiber-500-499`);
+    await page.goto(`${prefix}/packages/net-500-499-24m`);
     const illustration = page.locator("main section img").first();
     await expect(illustration).toHaveAttribute("loading", "lazy");
     const preload = page.locator('link[rel="preload"][as="image"]');

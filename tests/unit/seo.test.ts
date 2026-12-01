@@ -92,9 +92,12 @@ describe("a package's page in search results", () => {
   const value = packageIn(content, "fiber-500-499");
 
   it("names the speed when the package's name does not, and the page that lists it", () => {
-    const seo = packageSeo(content, value);
-    expect(seo.title.th).toBe(`${value.name.th} 500/500 Mbps – ${content.pages.packages[0].hero.heading.th}`);
-    expect(seo.title.en).toBe(`${value.name.en} 500/500 Mbps – ${content.pages.packages[0].hero.heading.en}`);
+    // A package the page lists (the imported ones, like `value`, are hidden and on no page).
+    const listed = packageIn(content, "fiber-500-598-cctv");
+    const seo = packageSeo(content, listed);
+    expect(seo.title.th).toBe(`${listed.name.th} 500/500 Mbps – ${content.pages.packages[0].hero.heading.th}`);
+    expect(seo.title.en).toBe(`${listed.name.en} 500/500 Mbps – ${content.pages.packages[0].hero.heading.en}`);
+    expect(packageSeo(content, value).title.th).toBe(`${value.name.th} 500/500 Mbps`);
   });
 
   it("does not repeat a speed the name already gives", () => {
@@ -172,9 +175,10 @@ describe("the site for AI assistants (llms.txt)", () => {
 
   it("leaves out a package past its last day", () => {
     const ended = structuredClone(content);
-    const gone = ended.catalog.find((item) => item.id === "fiber-500-499")!;
+    expect(text).toContain("/packages/net-500-499-24m");
+    const gone = ended.catalog.find((item) => item.id === "net-500-499-24m")!;
     gone.showUntil = "2026-11-02";
-    expect(llmsText(ended, today)).not.toContain("/packages/fiber-500-499");
+    expect(llmsText(ended, today)).not.toContain("/packages/net-500-499-24m");
   });
 
   it("answers the home page's questions and says how to reach the team", () => {

@@ -8,12 +8,12 @@ import type { MediaId } from "../media";
 // adds, removes and orders them, and the picture is the package's own.
 const cards: [packageId: string, image: MediaId][] = [
   // Home internet
-  ["fiber-500-499", "flow-s2-work-from-home"],
-  ["fiber-700-599", "flow-s1-family-streaming"],
-  ["fiber-1g-799", "flow-s3-gamer"],
-  ["fiber-500-650-cctv", "flow-s6-technician"],
-  ["fiber-500-999-netflix", "flow-s5-friends-phone"],
-  ["fiber-1500-1199", "flow-s8-fibre"],
+  ["net-500-499-24m", "flow-s2-work-from-home"],
+  ["fiber-1000-500-599", "flow-s1-family-streaming"],
+  ["fiber-1000-759", "flow-s3-gamer"],
+  ["fiber-500-598-cctv", "flow-s6-technician"],
+  ["fiber-500-619-sim", "flow-s5-friends-phone"],
+  ["fiber-500-799-now-ent", "flow-s8-fibre"],
   // Postpaid mobile
   ["m-boost-60gb", "flow-s4-mobile-city"],
   ["m-unlimited-7d", "flow-s8-fibre"],

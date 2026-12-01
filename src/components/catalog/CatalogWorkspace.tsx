@@ -357,7 +357,7 @@ export function CatalogWorkspace({ published, working, drafts, problems, draftsA
 
       {view.kind === "category" && category ? (
         <div className="mt-6 grid gap-6 lg:grid-cols-[16rem_minmax(0,1fr)]">
-          <nav aria-label="กลุ่มในหมวดนี้" className="grid content-start gap-1">
+          <nav aria-label="กลุ่มในหมวดนี้" className="grid min-w-0 grid-cols-[minmax(0,1fr)] content-start gap-1">
             <button type="button" aria-current={group === null ? "true" : undefined} onClick={() => setGroup(null)} className="flex min-h-10 items-center justify-between rounded-tm-control px-3 text-left text-tm-small font-medium hover:bg-tm-surface aria-[current=true]:bg-tm-ink aria-[current=true]:text-tm-on-ink">
               ทุกกลุ่ม <span className="tm-num opacity-70">{content.catalog.filter((item) => item.category === category).length}</span>
             </button>

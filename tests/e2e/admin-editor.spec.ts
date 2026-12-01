@@ -375,6 +375,10 @@ test("the preview is the public page, pixel for pixel", async ({ browser, baseUR
 
   const shot = async (path: string) => {
     await page.goto(path);
+    // The call-back form is the one part the preview shows differently on
+    // purpose: unfolded, with a sample package and the note that it sends
+    // nothing. It is left out of both shots; leads.spec.ts covers the form.
+    await page.addStyleTag({ content: "form[data-lead-form] { display: none !important; }" });
     await page.evaluate(async () => {
       await document.fonts.ready;
       for (let y = 0; y < document.body.scrollHeight; y += 600) {
