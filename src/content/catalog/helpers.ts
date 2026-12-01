@@ -43,3 +43,22 @@ export function pkg({ from, notes = [], hide, benefits = [], details = [], condi
       : { status: "unverified", notes: [importedNote, ...notes] },
   };
 }
+
+type Confirmed = Omit<Draft, "from" | "hide"> & {
+  /** The owner's material the figures were read from. */
+  from: string;
+  /** What in that material could not be read for certain: the package stays off the pages until the owner settles it. */
+  unclear?: string;
+};
+
+/** A package the owner gave the figures of (not imported from the old site): shown as confirmed by the business. */
+export function confirmed({ from, notes = [], unclear, benefits = [], details = [], conditions = [], ...rest }: Confirmed): CatalogPackage {
+  return {
+    ...rest,
+    benefits,
+    details,
+    conditions,
+    source: { file: "ข้อมูลจากเจ้าของ", entry: from },
+    review: unclear ? { status: "hidden", notes: [unclear, ...notes] } : { status: "verified", notes },
+  };
+}

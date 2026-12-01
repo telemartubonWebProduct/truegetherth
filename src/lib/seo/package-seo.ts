@@ -69,7 +69,13 @@ export function packageSeo(content: SiteContent, item: CatalogPackage): Seo {
   });
 
   const description = inEach((locale) =>
-    [item.name[locale], ...(home ? [home.pageTitle[locale]] : []), ...packageFactLines(content, item, locale), ui.packageContactNote[locale]].join(" · "),
+    [
+      item.name[locale],
+      ...(home ? [home.pageTitle[locale]] : []),
+      ...packageFactLines(content, item, locale),
+      // The note speaks of checking the area: true of a line to a home, not of an add-on for a phone.
+      ...(item.category.startsWith("mobile") ? [] : [ui.packageContactNote[locale]]),
+    ].join(" · "),
   );
 
   // Its own picture, when it has one, is what a shared link shows.

@@ -13,6 +13,7 @@ import { createServiceClient } from "@/lib/supabase/service";
 
 import { fieldErrors, formValues, HONEYPOT_FIELD, leadInput, requestSource, type LeadField, type LeadFieldError } from "./form";
 import { clientAddress, clientHash } from "./intake";
+import { lineLeadConfigured, notifyLineLead } from "./line-notify";
 import { todayInThailand } from "@/lib/content/dates";
 
 import { requestablePackages } from "./packages";
@@ -22,7 +23,8 @@ import { requestablePackages } from "./packages";
 // drops repeats, folds a new request into an open one from the same phone and
 // rate limits. The visitor sees success only after the database said so.
 // A new stored request is also Meta's Lead, sent from here after the answer
-// (src/lib/analytics/meta-capi.ts) when the visitor agreed to advertising.
+// (src/lib/analytics/meta-capi.ts) when the visitor agreed to advertising,
+// and is told to the staff on LINE (line-notify.ts) when the lead bot is set.
 
 export type LeadFormState =
   | null
@@ -42,7 +44,8 @@ export async function submitLead(_previous: LeadFormState, form: FormData): Prom
 
   const input = parsed.data;
   const content = await getPublishedContent();
-  const packageId = input.packageId && requestablePackages(content, todayInThailand()).some((item) => item.id === input.packageId) ? input.packageId : undefined;
+  const requested = input.packageId ? requestablePackages(content, todayInThailand()).find((item) => item.id === input.packageId) : undefined;
+  const packageId = requested?.id;
   const { path, utm } = requestSource(input.source);
   const idempotencyKey = input.idempotencyKey ?? randomUUID();
   const requestHeaders = await headers();
@@ -75,6 +78,23 @@ export async function submitLead(_previous: LeadFormState, form: FormData): Prom
   // Only a new request, only with consent to advertising, only on the site's own domain.
   const consent = consentFromCookies(requestHeaders.get("cookie") ?? "", content.site.consent.policyVersion);
   const site = siteUrl();
+  // The staff hear of a new request at once; one sent again is already in their chat.
+  if (!duplicate && lineLeadConfigured()) {
+    const told = {
+      name: input.name,
+      phone: input.phone,
+      province: input.province,
+      area: input.area,
+      service: input.service,
+      packageName: requested?.name.th,
+      preferredTime: input.preferredTime,
+      note: input.message,
+      sourcePath: path,
+      utm,
+      adminUrl: data.lead_id ? new URL(`/admin/leads/${data.lead_id}`, site).toString() : undefined,
+    };
+    after(() => notifyLineLead(told).then(() => undefined));
+  }
   if (!duplicate && consent?.ads && metaCapiConfigured() && requestHeaders.get("host") === site.host) {
     const cookieStore = await cookies();
     const lead = {

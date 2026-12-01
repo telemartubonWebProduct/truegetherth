@@ -635,6 +635,94 @@
     cursor: not-allowed;
   }
 
+  /* A phone's contact bar (MobileContactBar): in the ink along the foot of the screen, off screen
+     until the visitor has scrolled past the opening, and away while the compare bar is up. */
+  .tm-contact-bar-mark {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 1px;
+    height: 70svh;
+    pointer-events: none;
+  }
+
+  .tm-contact-bar {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 25;
+    display: none;
+    gap: 0.5rem;
+    padding: 0.5rem var(--tm-gutter) calc(0.5rem + env(safe-area-inset-bottom));
+    background: var(--tm-tone-ink-canvas);
+    color: var(--tm-color-on-ink);
+    visibility: hidden;
+    transform: translateY(110%);
+    transition:
+      transform 0.25s ease,
+      visibility 0s 0.25s;
+  }
+
+  @media (max-width: 767px) {
+    .tm-contact-bar {
+      display: flex;
+    }
+
+    /* The bar lies over the foot of the page; the footer's last line stays clear of it. */
+    .tm-bar-space {
+      padding-bottom: 4rem;
+    }
+  }
+
+  .tm-contact-bar[data-shown] {
+    visibility: visible;
+    transform: none;
+    transition: transform 0.25s ease;
+  }
+
+  body:has(.tm-compare-bar) .tm-contact-bar {
+    display: none;
+  }
+
+  .tm-contact-bar a {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 1rem;
+    border: 1px solid transparent;
+    border-radius: 999px;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .tm-contact-bar-main {
+    flex: 1 1 auto;
+    background: var(--tm-color-on-ink);
+    color: var(--tm-tone-ink-canvas);
+  }
+
+  .tm-contact-bar .tm-contact-bar-other {
+    border-color: var(--tm-color-on-ink-muted);
+  }
+
+  .tm-contact-bar .tm-contact-bar-icon {
+    width: 2.75rem;
+    padding-inline: 0;
+  }
+
+  .tm-contact-bar :focus-visible {
+    outline: 2px solid var(--tm-color-on-ink);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .tm-contact-bar,
+    .tm-contact-bar[data-shown] {
+      transition: none;
+    }
+  }
+
   /* The compare bar floats over the page's foot, in the ink. */
   .tm-compare-bar {
     position: fixed;

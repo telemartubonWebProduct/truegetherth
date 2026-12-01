@@ -73,14 +73,27 @@ describe("site content", () => {
   });
 
   it("explains every imported package that needs the business to check it", () => {
-    for (const item of content.catalog) {
+    const imported = content.catalog.filter((item) => item.source.file.startsWith("src/datas/"));
+    for (const item of imported) {
       expect(item.review.notes.length, item.id).toBeGreaterThan(0);
-      expect(item.source.file, item.id).toMatch(/^src\/datas\//);
+      // Nothing imported is verified yet: its price and terms still need the business.
+      expect(item.review.status, item.id).not.toBe("verified");
     }
-    const hidden = content.catalog.filter((item) => item.review.status === "hidden");
-    expect(hidden.length).toBeGreaterThan(0);
-    // Nothing is verified yet: prices and terms still need the business.
-    expect(content.catalog.some((item) => item.review.status === "verified")).toBe(false);
+    expect(imported.filter((item) => item.review.status === "hidden").length).toBeGreaterThan(0);
+  });
+
+  it("shows as confirmed only the packages the owner gave the figures of", () => {
+    const given = content.catalog.filter((item) => !item.source.file.startsWith("src/datas/"));
+    expect(given.length).toBeGreaterThan(0);
+    for (const item of given) {
+      expect(item.source.file, item.id).toBe("ข้อมูลจากเจ้าของ");
+      expect(item.category, item.id).toBe("broadband-new");
+      expect(item.price.vat, item.id).toBe("excluded");
+      // What could not be read from the owner's poster stays hidden, with the reason.
+      if (item.review.status === "hidden") expect(item.review.notes.length, item.id).toBeGreaterThan(0);
+      else expect(item.review.status, item.id).toBe("verified");
+    }
+    expect(content.catalog.filter((item) => item.review.status === "verified")).toEqual(given.filter((item) => item.review.status !== "hidden"));
   });
 
   it("keeps hidden packages off the public lists", () => {

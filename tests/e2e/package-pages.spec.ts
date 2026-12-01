@@ -13,7 +13,9 @@ import { blockThirdParty, settle } from "./support/network";
 
 const { ui } = content.site;
 const today = todayInThailand();
-const broadband = publicPackagesIn(content, "broadband-new", "new-customer", today);
+// Every group of the page, in the page's order.
+const broadbandGroups = getPackagePage("/broadband").sections.flatMap((section) => section.groups.map((group) => publicPackagesIn(content, group.category, group.group, today)));
+const broadband = broadbandGroups.flat();
 
 test.beforeEach(async ({ context, baseURL }) => {
   await blockThirdParty(context, baseURL!);
@@ -130,10 +132,11 @@ test("sorting reorders the cards on screen", async ({ page }) => {
   const toggle = page.getByRole("button", { name: ui.findPackage.th, exact: true });
   if (await toggle.isVisible()) await toggle.click();
   await page.getByLabel(ui.sortBy.th).selectOption("price-low");
-  const cheapestFirst = [...broadband].sort((a, b) => a.price.amount - b.price.amount).map((item) => item.id);
-  await expect.poll(() => visibleCards(page)).toEqual(cheapestFirst);
+  // Cards are reordered inside their own group; packages of one price keep the page's order.
+  const sorted = (direction: 1 | -1) => broadbandGroups.flatMap((group) => [...group].sort((a, b) => direction * (a.price.amount - b.price.amount)).map((item) => item.id));
+  await expect.poll(() => visibleCards(page)).toEqual(sorted(1));
   await page.getByLabel(ui.sortBy.th).selectOption("price-high");
-  await expect.poll(() => visibleCards(page)).toEqual([...cheapestFirst].reverse());
+  await expect.poll(() => visibleCards(page)).toEqual(sorted(-1));
   await page.getByLabel(ui.sortBy.th).selectOption("recommended");
   await expect.poll(() => visibleCards(page)).toEqual(broadband.map((item) => item.id));
 });
@@ -281,7 +284,8 @@ test("without JavaScript every package shows and nothing pretends to filter", as
   const page = await context.newPage();
   await page.goto("/broadband");
   await expect(page.getByRole("heading", { name: ui.findPackage.th })).toBeHidden();
-  await expect(page.getByRole("checkbox")).toHaveCount(0);
+  // The only box left is the call-back form's consent, which needs no script.
+  await expect(page.getByRole("checkbox").and(page.locator(':not([name="consent"])'))).toHaveCount(0);
   await expect(page.locator("main [data-package]:visible")).toHaveCount(broadband.length);
   await settle(page);
   await context.close();

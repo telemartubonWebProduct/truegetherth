@@ -37,8 +37,9 @@ export const home: HomePage = {
     },
     secondaryCta: {
       id: "hero-contact",
-      label: t("ติดต่อเจ้าหน้าที่", "Talk to our team"),
-      target: page("/service"),
+      // Straight to the call-back form, which opens the contact page.
+      label: t("ขอให้เจ้าหน้าที่โทรกลับ", "Ask us to call you back"),
+      target: page("/service", "callback"),
       style: "secondary",
     },
     tags: [
@@ -203,7 +204,8 @@ export const home: HomePage = {
     heading: t("แพ็กเกจเน็ตบ้าน ลูกค้าใหม่", "Home internet for new customers"),
     columns: { package: t("แพ็กเกจ", "Package"), price: t("ราคา", "Price") },
     category: "broadband-new",
-    group: "new-customer",
+    // The internet-only prices the owner confirmed (2026-11-23).
+    group: "net-only",
     viewAll: {
       id: "home-prices-all",
       label: t("เทียบแพ็กเกจเน็ตบ้านทั้งหมด", "Compare all home internet packages"),

@@ -1,4 +1,6 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+
+vi.mock("server-only", () => ({}));
 
 import { consentFromCookies, parseConsent, serializeConsent, withdrawsConsent } from "@/lib/analytics/consent";
 import { contactEventFor } from "@/lib/analytics/contact-channel";
@@ -6,6 +8,7 @@ import { content } from "@/lib/content";
 import { csvCell } from "@/lib/leads/csv";
 import { containsPattern, filterLeads, leadFilters } from "@/lib/leads/filters";
 import { checkLead, fieldErrors, formValues, leadInput, normalizePhone, requestSource } from "@/lib/leads/form";
+import { lineLeadConfigured, lineLeadMessage, notifyLineLead } from "@/lib/leads/line-notify";
 import { requestablePackages, serviceOf } from "@/lib/leads/packages";
 import { provinceName, provinceOptions, provinces } from "@/lib/leads/provinces";
 import { buildLeadReport, percent } from "@/lib/leads/report";
@@ -220,5 +223,67 @@ describe("the request report", () => {
     ]);
     expect(percent(1, 4)).toBe("25%");
     expect(percent(0, 0)).toBe("–");
+  });
+});
+
+describe("a new request told to the staff on LINE", () => {
+  const lead = {
+    name: "สมหญิง ใจดี",
+    phone: "0812345678",
+    province: "TH-34",
+    area: "วารินชำราบ",
+    service: "broadband" as const,
+    packageName: "True Gigatex Fiber",
+    preferredTime: "evening" as const,
+    note: "โทรหลังหกโมง",
+    sourcePath: "/service",
+    utm: { utm_source: "facebook", utm_campaign: "nov" },
+    adminUrl: "https://www.truegetherth.com/admin/leads/0b0f6a52-5f43-4a4e-9d43-2f8b6c1d2e3f",
+  };
+
+  it("says who to call, about what, and where the request is", () => {
+    expect(lineLeadMessage(lead).split("\n")).toEqual([
+      "ลูกค้าขอให้ติดต่อกลับ: เน็ตบ้าน",
+      "",
+      "ชื่อ: สมหญิง ใจดี",
+      "เบอร์โทร: 0812345678",
+      "จังหวัด: อุบลราชธานี (วารินชำราบ)",
+      "แพ็กเกจที่สนใจ: True Gigatex Fiber",
+      "เวลาที่สะดวก: ช่วงเย็น",
+      "ข้อความ: โทรหลังหกโมง",
+      "มาจากหน้า: /service (facebook / nov)",
+      "",
+      "เปิดคำขอ: https://www.truegetherth.com/admin/leads/0b0f6a52-5f43-4a4e-9d43-2f8b6c1d2e3f",
+    ]);
+  });
+
+  it("leaves out what the visitor did not give", () => {
+    const text = lineLeadMessage({ name: "A", phone: "0812345678", province: "TH-10", service: "other", preferredTime: "anytime", utm: {} });
+    expect(text.split("\n")).toEqual(["ลูกค้าขอให้ติดต่อกลับ: อื่นๆ / ไม่แน่ใจ", "", "ชื่อ: A", "เบอร์โทร: 0812345678", "จังหวัด: กรุงเทพมหานคร", "เวลาที่สะดวก: เวลาใดก็ได้"]);
+  });
+
+  it("is off until the bot's token and a target are both set, and pushes to every target", async () => {
+    vi.stubEnv("LINE_LEAD_CHANNEL_ACCESS_TOKEN", "");
+    vi.stubEnv("LINE_LEAD_TARGET_ID", "C1");
+    expect(lineLeadConfigured()).toBe(false);
+    expect(await notifyLineLead(lead)).toBe(false);
+
+    vi.stubEnv("LINE_LEAD_CHANNEL_ACCESS_TOKEN", "'token'");
+    vi.stubEnv("LINE_LEAD_TARGET_ID", "C1, U2");
+    expect(lineLeadConfigured()).toBe(true);
+    const fetchMock = vi.fn(async (_url: string, init: RequestInit) => new Response("{}", { status: JSON.parse(String(init.body)).to === "C1" ? 200 : 400 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const logged = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    // One target refusing does not undo the other.
+    expect(await notifyLineLead(lead)).toBe(true);
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toBe("https://api.line.me/v2/bot/message/push");
+    expect((init.headers as Record<string, string>).Authorization).toBe("Bearer token");
+    expect(JSON.parse(String(init.body))).toEqual({ to: "C1", messages: [{ type: "text", text: lineLeadMessage(lead) }] });
+    expect(JSON.stringify(logged.mock.calls)).not.toContain("token");
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+    logged.mockRestore();
   });
 });

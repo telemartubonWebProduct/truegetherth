@@ -14,8 +14,12 @@ import { ContactLink } from "./links";
  * this deployment cannot store requests (no Supabase or secret key), they get
  * LINE and the phone instead. The editor preview always shows the form, which
  * never sends there (ctx.leads).
+ *
+ * The home page and the new-customer package page show the same section, with
+ * the contact page's words, so a visitor can leave a number without leaving
+ * the page they are reading.
  */
-export function CallbackSection({ ctx, page }: { ctx: RenderContext; page: ContactPage }) {
+export function CallbackSection({ ctx, page = ctx.content.pages.contact }: { ctx: RenderContext; page?: ContactPage }) {
   const { callback } = page;
   const { site } = ctx;
   const phone = site.contact.phones[0];
@@ -51,6 +55,11 @@ export function CallbackSection({ ctx, page }: { ctx: RenderContext; page: Conta
             policyHref={resolveLink({ kind: "page", path: "/termsAndPrivacy", hash: "data-collection" }, ctx.locale, site).href}
             mode={ctx.leads === "live" ? "live" : "preview"}
             formId="contact-callback"
+            line={{
+              href: resolveLink({ kind: "contact", channel: "line-service" }, ctx.locale, site).href,
+              label: ctx.t(site.ui.chatOnLine),
+              newTabLabel: ctx.t(site.ui.opensInNewTab),
+            }}
           />
         ) : (
           <p className="self-start rounded-tm-panel border border-tm-line bg-tm-canvas p-6 text-tm-lead" data-lead-form-unavailable="">
